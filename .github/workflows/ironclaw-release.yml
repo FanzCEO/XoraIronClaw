@@ -354,7 +354,7 @@ jobs:
     needs:
       - plan
       - host
-    if: ${{ always() && needs.host.result == 'success' && !fromJson(needs.host.outputs.val).announcement_is_prerelease }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && github.event.inputs.approve_deploy == 'DEPLOY') && (always() && needs.host.result == 'success' && !fromJson(needs.host.outputs.val).announcement_is_prerelease) }}
     permissions:
       contents: write
     env:
