@@ -44,6 +44,12 @@ on:
   push:
     tags:
       - 'ironclaw**[0-9]+.[0-9]+.[0-9]+*'
+  workflow_dispatch:
+    inputs:
+      approve_deploy:
+        description: "Type DEPLOY to approve"
+        required: true
+        type: string
 
 jobs:
   # Run 'dist plan' (or host) to determine what tasks we need to do
@@ -266,7 +272,7 @@ jobs:
       - build-local-artifacts
       - build-global-artifacts
     # Only run if we're "publishing", and only if plan, local and global didn't fail (skipped is fine)
-    if: ${{ always() && needs.plan.result == 'success' && needs.plan.outputs.publishing == 'true' && (needs.build-global-artifacts.result == 'skipped' || needs.build-global-artifacts.result == 'success') && (needs.build-local-artifacts.result == 'skipped' || needs.build-local-artifacts.result == 'success') }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && github.event.inputs.approve_deploy == 'DEPLOY') && (always() && needs.plan.result == 'success' && needs.plan.outputs.publishing == 'true' && (needs.build-global-artifacts.result == 'skipped' || needs.build-global-artifacts.result == 'success') && (needs.build-local-artifacts.result == 'skipped' || needs.build-local-artifacts.result == 'success')) }}
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     runs-on: "ubuntu-22.04"
@@ -332,7 +338,7 @@ jobs:
   # docker.yml excludes its separate ironclaw-dind dispatch for release builds.
   docker-image:
     needs: host
-    if: ${{ always() && needs.host.result == 'success' }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && github.event.inputs.approve_deploy == 'DEPLOY') && (always() && needs.host.result == 'success') }}
     permissions:
       contents: read
       packages: read
@@ -341,6 +347,7 @@ jobs:
     with:
       release: true
       trigger_dind: false
+      approve_deploy: ${{ github.event.inputs.approve_deploy || '' }}
     secrets:
       DOCKER_REGISTRY_TOKEN: ${{ secrets.DOCKER_REGISTRY_TOKEN }}
 
@@ -353,7 +360,7 @@ jobs:
     needs:
       - plan
       - host
-    if: ${{ always() && needs.host.result == 'success' && !fromJson(needs.host.outputs.val).announcement_is_prerelease }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && github.event.inputs.approve_deploy == 'DEPLOY') && (always() && needs.host.result == 'success' && !fromJson(needs.host.outputs.val).announcement_is_prerelease) }}
     permissions:
       contents: write
     env:

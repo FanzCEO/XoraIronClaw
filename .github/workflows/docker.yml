@@ -4,6 +4,10 @@ on:
   # Called by release.yml or other workflows
   workflow_call:
     inputs:
+      approve_deploy:
+        description: 'Type DEPLOY to approve'
+        required: true
+        type: string
       release:
         description: "Set true when called from release.yml to publish version/latest tags"
         required: false
@@ -32,6 +36,10 @@ on:
   # On-demand builds
   workflow_dispatch:
     inputs:
+      approve_deploy:
+        description: 'Type DEPLOY to approve'
+        required: true
+        type: string
       release:
         description: "Set true to force release-style tags (:version, :latest, :sha-xxx)"
         required: false
@@ -47,15 +55,13 @@ on:
         required: false
         type: boolean
         default: true
-  # Rolling :staging image tags from main branch (hourly)
-  schedule:
-    - cron: '0 * * * *'
 
 env:
   IMAGE_NAME: nearaidev/ironclaw
 
 jobs:
   build:
+    if: ${{ github.event.inputs.approve_deploy == 'DEPLOY' || inputs.approve_deploy == 'DEPLOY' }}
     name: Build & Push
     runs-on: ubuntu-24.04
     timeout-minutes: 60
