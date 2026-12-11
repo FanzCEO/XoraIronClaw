@@ -332,7 +332,7 @@ jobs:
   # docker.yml excludes its separate ironclaw-dind dispatch for release builds.
   docker-image:
     needs: host
-    if: ${{ always() && needs.host.result == 'success' }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && github.event.inputs.approve_deploy == 'DEPLOY') && (always() && needs.host.result == 'success') }}
     permissions:
       contents: read
       packages: read
@@ -341,6 +341,7 @@ jobs:
     with:
       release: true
       trigger_dind: false
+      approve_deploy: ${{ github.event.inputs.approve_deploy || '' }}
     secrets:
       DOCKER_REGISTRY_TOKEN: ${{ secrets.DOCKER_REGISTRY_TOKEN }}
 
