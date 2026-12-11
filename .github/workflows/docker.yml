@@ -4,6 +4,10 @@ on:
   # Called by release.yml or other workflows
   workflow_call:
     inputs:
+      approve_deploy:
+        description: 'Type DEPLOY to approve'
+        required: true
+        type: string
       release:
         description: "Set true when called from release.yml to publish version/latest tags"
         required: false
@@ -57,7 +61,7 @@ env:
 
 jobs:
   build:
-    if: ${{ github.event.inputs.approve_deploy == 'DEPLOY' }}
+    if: ${{ github.event.inputs.approve_deploy == 'DEPLOY' || inputs.approve_deploy == 'DEPLOY' }}
     name: Build & Push
     runs-on: ubuntu-24.04
     timeout-minutes: 60
